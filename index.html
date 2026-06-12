@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تاجر السعادة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+
+        :root {
+            --primary: #6e57a3;
+            --secondary: #4a3b6e;
+            --danger: #ff4d4d;
+            --success: #25D366;
+            --light: #f7f7f9;
+            --white: #ffffff;
+            --gray: #888;
+            --text: #333;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { font-family: 'Tajawal', sans-serif; background: var(--light); color: var(--text); padding-bottom: 80px; }
+
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .container { max-width: 500px; margin: auto; padding: 15px; }
+        
+        h1 { font-size: 22px; margin-bottom: 20px; text-align: center; }
+
+        /* الهيدر */
+        .header { display: flex; align-items: center; justify-content: space-between; padding: 15px; background: var(--white); box-shadow: 0 2px 5px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .header-title { font-size: 18px; font-weight: bold; color: var(--primary); }
+        .back-btn { font-size: 20px; cursor: pointer; color: var(--primary); }
+
+        /* القوائم */
+        .section-title { color: var(--gray); margin: 20px 0 10px; font-size: 13px; font-weight: bold; text-transform: uppercase; }
+        
+        .menu-list { background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
+        .menu-item { display: flex; align-items: center; padding: 15px; border-bottom: 1px solid #f5f5f5; cursor: pointer; font-family: 'Tajawal'; font-size: 14px; width: 100%; background: none; border: none; text-align: right; }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-item:active { background: #f9f9f9; }
+        .icon { color: var(--primary); margin-left: 12px; width: 20px; }
+        .text { flex: 1; }
+        .chevron { color: #ccc; }
+
+        /* النماذج */
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; margin-bottom: 5px; color: var(--primary); font-weight: bold; }
+        .form-input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: 'Tajawal'; }
+        .form-input:focus { outline: none; border-color: var(--primary); }
+
+        /* الأزرار */
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 15px; border-radius: 10px; width: 100%; font-size: 16px; font-family: 'Tajawal'; cursor: pointer; font-weight: bold; }
+        .btn-primary:active { opacity: 0.9; }
+        .btn-whatsapp { background: var(--success); }
+
+        /* المنتجات */
+        .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .product-card { background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer; transition: transform 0.2s; }
+        .product-card:active { transform: scale(0.98); }
+        .product-img { width: 100%; height: 150px; object-fit: cover; background: #eee; }
+        .product-info { padding: 12px; }
+        .product-name { font-size: 14px; font-weight: bold; margin-bottom: 5px; }
+        .product-price { color: var(--primary); font-weight: bold; }
+        .add-btn { width: 100%; background: var(--primary); color: white; border: none; padding: 8px; border-radius: 6px; margin-top: 8px; font-family: 'Tajawal'; cursor: pointer; }
+
+        /* السلة */
+        .cart-item { display: flex; align-items: center; background: var(--white); padding: 12px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .cart-img { width: 70px; height: 70px; border-radius: 8px; object-fit: cover; background: #eee; }
+        .cart-details { flex: 1; padding: 0 12px; }
+        .cart-qty { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+        .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--primary); background: white; color: var(--primary); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .cart-total { background: var(--white); padding: 20px; border-radius: 12px; margin-top: 20px; text-align: center; }
+        .total-price { font-size: 24px; color: var(--primary); font-weight: bold; }
+
+        /* شريط التنقل */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 500px; background: var(--white); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #eee; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 1000; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--gray); cursor: pointer; flex: 1; }
+        .nav-item.active { color: var(--primary); font-weight: bold; }
+        .nav-item i { font-size: 20px; margin-bottom: 3px; }
+
+        /* تفاصيل المنتج */
+        .detail-img { width: 100%; height: 280px; object-fit: cover; }
+        .detail-content { background: var(--white); padding: 20px; border-radius: 20px 20px 0 0; margin-top: -20px; position: relative; }
+        .detail-desc { color: var(--gray); margin: 10px 0; line-height: 1.6; }
+
+        /* Toast */
+        .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 12px 24px; border-radius: 25px; font-size: 14px; z-index: 2000; opacity: 0; transition: opacity 0.3s; }
+        .toast.show { opacity: 1; }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+
+        /* الفلترات */
+        .filters { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 15px; }
+        .filter-chip { padding: 8px 16px; background: var(--white); border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer; border: 1px solid #eee; }
+        .filter-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* حقل إدخال الكمية */
+        .qty-input { width: 80px; height: 40px; text-align: center; font-size: 20px; border: 2px solid var(--primary); border-radius: 8px; font-family: 'Tajawal'; -moz-appearance: textfield; }
+        .qty-input::-webkit-outer-spin-button, .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+        /* السلايدر */
+        .slider-img { transition: opacity 0.5s ease; }
+
+        /* معلومات المستخدم في الإعدادات */
+        .user-info-card { background: var(--white); padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .user-info-card .user-name { font-size: 18px; font-weight: bold; color: var(--primary); margin-bottom: 5px; }
+        .user-info-card .user-address { color: var(--gray); font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <!-- الهيدر الجديد -->
+    <div class="header">
+        <div style="display: flex; align-items: center; gap: 10px;" onclick="showPage('settings')">
+            <i class="fa-solid fa-user" style="font-size: 20px; cursor: pointer; color: var(--primary);"></i>
+        </div>
+        <div style="text-align: center; flex: 1;">
+            <span class="header-title" id="header-display-name">تاجر السعادة</span>
+            <div id="header-display-address" style="font-size: 11px; color: var(--gray); margin-top: 2px;">أضف عنوانك من الإعدادات</div>
+        </div>
+        <div style="width: 20px;"></div>
+    </div>
+
+    <!-- الصفحة الرئيسية -->
+    <div id="page-home" class="page active container">
+        <!-- السلايدر -->
+        <div style="position: relative; width: 100%; height: 180px; border-radius: 15px; overflow: hidden; margin-bottom: 20px;">
+            <div style="width: 100%; height: 100%; position: relative;">
+                <img src="https://i.postimg.cc/cLkVKccm/IMG-20260611-234539.jpg" class="slider-img" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; opacity: 1;">
+                <img src="https://i.postimg.cc/VNS2Xb7K/IMG-20260611-234422.jpg" class="slider-img" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; opacity: 0;">
+                <img src="https://i.postimg.cc/WpkD4WTn/file-00000000197471f8b2adb00858f56b30.png" class="slider-img" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; opacity: 0;">
+                <img src="https://i.postimg.cc/mrcK7Fd8/IMG-20260611-234359.jpg" class="slider-img" style="width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; opacity: 0;">
+            </div>
+            <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 20px; background: linear-gradient(to top, rgba(0,0,0,0.7), transparent); color: white; text-align: center;">
+                <h2 style="color: white; margin: 0 0 5px;">توصيل سريع</h2>
+                <p style="margin: 0; font-size: 14px; opacity: 0.9;">اطلب الآن واستلم فوري</p>
+            </div>
+            <div style="position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px;">
+                <span class="slider-dot" style="width: 8px; height: 8px; background: white; border-radius: 50%; opacity: 1;"></span>
+                <span class="slider-dot" style="width: 8px; height: 8px; background: white; border-radius: 50%; opacity: 0.5;"></span>
+                <span class="slider-dot" style="width: 8px; height: 8px; background: white; border-radius: 50%; opacity: 0.5;"></span>
+                <span class="slider-dot" style="width: 8px; height: 8px; background: white; border-radius: 50%; opacity: 0.5;"></span>
+            </div>
+        </div>
+
+        <div class="section-title">التصنيفات</div>
+        <div class="filters">
+            <div class="filter-chip active" onclick="filterProducts('all', this)">الكل</div>
+            <div class="filter-chip" onclick="filterProducts('electronics', this)">إلكترونيات</div>
+            <div class="filter-chip" onclick="filterProducts('clothing', this)">ملابس</div>
+            <div class="filter-chip" onclick="filterProducts('accessories', this)">إكسسوارات</div>
+        </div>
+
+        <div class="section-title">المنتجات</div>
+        <div class="products-grid" id="products-container"></div>
+    </div>
+
+    <!-- صفحة البحث -->
+    <div id="page-search" class="page container">
+        <h1>البحث</h1>
+        <input type="text" class="form-input" placeholder="ابحث عن منتج..." id="search-input" oninput="searchProducts(this.value)">
+        <div class="products-grid" id="search-results"></div>
+    </div>
+
+    <!-- صفحة السلة -->
+    <div id="page-cart" class="page container">
+        <h1>سلتك <span id="cart-count" style="font-size: 14px; color: var(--gray);">(0)</span></h1>
+        <div id="cart-items"></div>
+        
+        <div id="cart-empty" style="text-align: center; padding: 50px; color: var(--gray);">
+            <i class="fa-solid fa-shopping-cart" style="font-size: 50px; color: #ddd; margin-bottom: 15px;"></i>
+            <p>السلة فارغة</p>
+        </div>
+
+        <div id="cart-summary" style="display: none;">
+            <div class="cart-total">
+                <p>المجموع</p>
+                <div class="total-price"><span id="total-amount">0</span> ج.م</div>
+            </div>
+            <button class="btn-primary btn-whatsapp" style="margin-top: 15px; font-size: 18px; padding: 18px;" onclick="completeOrder()">
+                <i class="fa-brands fa-whatsapp"></i> إتمام الشراء وإرسال للواتساب
+            </button>
+        </div>
+    </div>
+
+    <!-- صفحة المفضلة -->
+    <div id="page-fav" class="page container">
+        <h1>المفضلة</h1>
+        <div id="fav-items" class="products-grid"></div>
+    </div>
+
+   <!-- صفحة الإعدادات -->
+<div id="page-settings" class="page container">
+    <h1>الإعدادات</h1>
+    
+    <!-- بطاقة معلومات المستخدم -->
+    <div class="user-info-card">
+        <div class="user-name" id="display-user-name">أضف اسمك من إعدادات الحساب</div>
+        <div class="user-address" id="display-user-address"><i class="fa-solid fa-map-marker-alt"></i> أضف عنوانك من إعدادات الحساب</div>
+    </div>
+
+    <div class="section-title">حسابي</div>
+    <div class="menu-list">
+        <button class="menu-item" onclick="showPage('edit-profile')">
+            <i class="fa-solid fa-user-edit icon"></i>
+            <span class="text">تعديل الملف الشخصي</span>
+            <i class="fa-solid fa-chevron-left chevron"></i>
+        </button>
+        <button class="menu-item" onclick="showPage('orders')">
+            <i class="fa-solid fa-box-open icon"></i>
+            <span class="text">طلباتي</span>
+            <i class="fa-solid fa-chevron-left chevron"></i>
+        </button>
+        <button class="menu-item" onclick="showPage('addresses')">
+            <i class="fa-solid fa-map-marker-alt icon"></i>
+            <span class="text">عناويني</span>
+            <i class="fa-solid fa-chevron-left chevron"></i>
+        </button>
+    </div>
+
+    <div class="section-title">المساعدة</div>
+    <div class="menu-list">
+        <a href="https://wa.me/201019964505" target="_blank" class="menu-item">
+            <i class="fa-brands fa-whatsapp icon"></i>
+            <span class="text">تواصل معنا</span>
+            <i class="fa-solid fa-chevron-left chevron"></i>
+        </a>
+        <button class="menu-item">
+            <i class="fa-solid fa-file-alt icon"></i>
+            <span class="text">الشروط والأحكام</span>
+            <i class="fa-solid fa-chevron-left chevron"></i>
+        </button>
+    </div>
+</div>
+
+<!-- صفحة تعديل الملف -->
+<div id="page-edit-profile" class="page container">
+    <div class="header" style="background: transparent; box-shadow: none; padding: 0 0 15px;">
+        <i class="fa-solid fa-arrow-right back-btn" onclick="showPage('settings')"></i>
+        <span class="header-title">تعديل الملف</span>
+        <span></span>
+    </div>
+    
+    <div class="form-group">
+        <label class="form-label">الاسم</label>
+        <input type="text" class="form-input" placeholder="أدخل اسمك" id="user-name">
+    </div>
+    <div class="form-group">
+        <label class="form-label">رقم الهاتف</label>
+        <input type="tel" class="form-input" placeholder="أدخل رقم الهاتف" id="user-phone">
+    </div>
+    <button class="btn-primary" onclick="saveProfile()">حفظ</button>
+</div>
+
+<!-- صفحة الطلبات -->
+<div id="page-orders" class="page container">
+    <div class="header" style="background: transparent; box-shadow: none; padding: 0 0 15px;">
+        <i class="fa-solid fa-arrow-right back-btn" onclick="showPage('settings')"></i>
+        <span class="header-title">طلباتي</span>
+        <span></span>
+    </div>
+    <div id="orders-list" class="menu-list"></div>
+</div>
+
+<!-- صفحة العناوين -->
+<div id="page-addresses" class="page container">
+    <div class="header" style="background: transparent; box-shadow: none; padding: 0 0 15px;">
+        <i class="fa-solid fa-arrow-right back-btn" onclick="showPage('settings')"></i>
+        <span class="header-title">عناويني</span>
+        <span></span>
+    </div>
+    <button class="btn-primary" style="margin-bottom: 15px;" onclick="toggleAddressForm()">
+        <i class="fa-solid fa-plus"></i> إضافة عنوان
+    </button>
+    <div id="addresses-list"></div>
+    
+    <div id="add-address-form" style="display: none;">
+        <div class="form-group">
+            <label class="form-label">العنوان</label>
+            <input type="text" class="form-input" placeholder="أدخل العنوان" id="new-address">
+        </div>
+        <div class="form-group">
+            <label class="form-label">رقم الهاتف</label>
+            <input type="tel" class="form-input" placeholder="رقم الهاتف" id="new-phone">
+        </div>
+        <button class="btn-primary" onclick="saveAddress()">حفظ</button>
+    </div>
+</div>
+
+<!-- صفحة تفاصيل المنتج -->
+<div id="page-product" class="page container">
+    <div style="position: relative;">
+        <img src="" id="detail-img" class="detail-img">
+        <i class="fa-solid fa-arrow-right back-btn" onclick="showPage('home')" style="position: absolute; top: 15px; right: 15px; font-size: 24px; color: white; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 50%; cursor: pointer;"></i>
+        <i class="fa-regular fa-heart" id="detail-fav-btn" onclick="toggleFavDetail()" style="position: absolute; top: 15px; left: 15px; font-size: 24px; color: white; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 50%; cursor: pointer;"></i>
+    </div>
+    <div class="detail-content">
+        <h2 id="detail-name" style="margin-bottom: 10px;">اسم المنتج</h2>
+        <div id="detail-price" class="product-price" style="margin: 10px 0; font-size: 24px;">0 ج.م</div>
+        <p class="detail-desc" id="detail-desc" style="color: var(--gray); margin: 15px 0; line-height: 1.8;">وصف المنتج</p>
+        
+        <!-- قسم إدخال الكمية -->
+        <div style="margin-top: 25px; padding: 15px; background: var(--light); border-radius: 10px;">
+            <label class="form-label">الكمية</label>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <button class="qty-btn" onclick="changeQty(-1)" style="width: 40px; height: 40px; font-size: 20px;">-</button>
+                <input type="number" id="detail-qty-input" value="1" min="1" class="qty-input" onchange="updateQtyFromInput()">
+                <button class="qty-btn" onclick="changeQty(1)" style="width: 40px; height: 40px; font-size: 20px;">+</button>
+            </div>
+        </div>
+        
+        <button class="btn-primary" style="margin-top: 20px; font-size: 18px; padding: 18px;" onclick="addToCartFromDetail()">
+            <i class="fa-solid fa-cart-plus"></i> إضافة للسلة
+        </button>
+    </div>
+</div>
+
+<!-- أشعار Toast -->
+<div id="toast" class="toast">تم بنجاح</div>
+
+<!-- شريط التنقل -->
+<div class="bottom-nav">
+    <div class="nav-item active" onclick="showPage('home')">
+        <i class="fa-solid fa-home"></i>
+        <span>الرئيسية</span>
+    </div>
+    <div class="nav-item" onclick="showPage('search')">
+        <i class="fa-solid fa-search"></i>
+        <span>بحث</span>
+    </div>
+    <div class="nav-item" onclick="showPage('cart')">
+        <i class="fa-solid fa-shopping-cart"></i>
+        <span>السلة <sup id="nav-count" style="color: var(--danger);">0</sup></span>
+    </div>
+    <div class="nav-item" onclick="showPage('fav')">
+        <i class="fa-solid fa-heart"></i>
+        <span>المفضلة</span>
+    </div>
+    <div class="nav-item" onclick="showPage('settings')">
+        <i class="fa-solid fa-bars"></i>
+        <span>المزيد</span>
+    </div>
+</div>
+
+<script>
+    // ==================== البيانات ====================
+    const products = [
+        { id: 1, name: 'المتكندرة صغير', price: 45000, category: 'electronics', img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGANyIRDW20o8yqtSDbWwua-VsPaRzrpojIfXu8_1FFA&s=10', desc: 'بار الشيكولاته اللي بتحبوه في حجم عملاق ، غرقان بكريمة البندق الغنيه و ميكس الكرانشي ويفر و الشوكو فادچ و غرقان في الشيكولاته الايطالية الفاخرة' },
+        { id: 2, name: 'ساعة أبل Ultra', price: 18500, category: 'accessories', img: 'https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?w=400', desc: 'ساعة ذكية متقدمة.' },
+        { id: 3, name: 'سماعاتا إيربودز', price: 7500, category: 'accessories', img: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=400', desc: 'سماعات لاسلكية.' },
+        { id: 4, name: 'تلفزيون 55 بوصة', price: 12000, category: 'electronics', img: 'https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=400', desc: 'تلفزيون ذكي 4K.' },
+        { id: 5, name: 'تيشيرت قطن', price: 250, category: 'clothing', img: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400', desc: 'تيشيرت قطن.' },
+        { id: 6, name: 'حقيبة ظهر', price: 450, category: 'accessories', img: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400', desc: 'حقيبة ظهر.' },
+        { id: 7, name: 'جاكيت جينز', price: 650, category: 'clothing', img: 'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=400', desc: 'جاكيت جينز.' },
+        { id: 8, name: 'لابتوب Dell', price: 35000, category: 'electronics', img: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=400', desc: 'لابتوب Dell.' },
+    ];
+
+    let cart = [];
+    let favorites = [];
+    let addresses = [];
+    let orderHistory = [];
+    let currentProduct = null;
+    let detailQty = 1;
+    let userData = { name: '', phone: '' };
+
+    const WHATSAPP_NUMBER = '201019964505';
+
+    // ==================== التهيئة ====================
+    window.onload = function() {
+        loadData();
+        renderProducts(products);
+        updateCartCount();
+        loadUserData();
+        updateSettingsHeader();
+        updateHeaderDisplay();
+        setInterval(changeSlide, 1000);
+    };
+
+    // ==================== التنقل ====================
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('page-' + pageId).classList.add('active');
+        
+        if (event && event.currentTarget) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+        
+        if (pageId === 'cart') renderCartItems();
+        if (pageId === 'fav') renderFavorites();
+        if (pageId === 'orders') renderOrders();
+        if (pageId === 'addresses') renderAddresses();
+        if (pageId === 'settings') {
+            updateSettingsHeader();
+            updateHeaderDisplay();
+        }
+    }
+
+    // ==================== السلايدر ====================
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slider-img');
+    const dots = document.querySelectorAll('.slider-dot');
+
+    function changeSlide() {
+        if (!slides.length) return;
+        
+        slides.forEach((slide, index) => {
+            slide.style.opacity = '0';
+            dots[index].style.opacity = '0.5';
+        });
+        
+        slides[currentSlide].style.opacity = '1';
+        dots[currentSlide].style.opacity = '1';
+        
+        currentSlide = (currentSlide + 1) % slides.length;
+    }
+
+    // ==================== المنتجات ====================
+    function renderProducts(list) {
+        const container = document.getElementById('products-container');
+        if (!container) return;
+        
+        container.innerHTML = list.map(p => `
+            <div class="product-card" onclick="showProduct(${p.id})">
+                <img src="${p.img}" class="product-img">
+                <div class="product-info">
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-price">${p.price.toLocaleString()} <span>ج.م</span></div>
+                    <button class="add-btn" onclick="event.stopPropagation(); quickAdd(${p.id})">
+                        <i class="fa-solid fa-cart-plus"></i> إضافة
+                    </button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function quickAdd(id) {
+        const product = products.find(p => p.id === id);
+        addToCart(product);
+        showToast('✓ تم إضافة ' + product.name);
+    }
+
+    function filterProducts(category, ele) {
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+        ele.classList.add('active');
+        
+        if (category === 'all') renderProducts(products);
+        else renderProducts(products.filter(p => p.category === category));
+    }
+
+    function searchProducts(query) {
+        const results = products.filter(p => p.name.toLowerCase().includes(query.toLowerCase()));
+        const container = document.getElementById('search-results');
+        
+        container.innerHTML = results.length === 0 
+            ? '<p style="text-align: center; padding: 40px; color: #888;">لا توجد نتائج</p>'
+            : results.map(p => `
+                <div class="product-card" onclick="showProduct(${p.id})">
+                    <img src="${p.img}" class="product-img">
+                    <div class="product-info">
+                        <div class="product-name">${p.name}</div>
+                        <div class="product-price">${p.price.toLocaleString()} <span>ج.م</span></div>
+                    </div>
+                </div>
+            `).join('');
+    }
+
+    // ==================== تفاصيل المنتج ====================
+    function showProduct(id) {
+        currentProduct = products.find(p => p.id === id);
+        detailQty = 1;
+        
+        document.getElementById('detail-img').src = currentProduct.img;
+        document.getElementById('detail-name').textContent = currentProduct.name;
+        document.getElementById('detail-price').textContent = currentProduct.price.toLocaleString() + ' ج.م';
+        document.getElementById('detail-desc').textContent = currentProduct.desc;
+        document.getElementById('detail-qty-input').value = '1';
+        
+        updateFavIcon();
+        showPage('product');
+    }
+
+    function changeQty(delta) {
+        const input = document.getElementById('detail-qty-input');
+        let currentQty = parseInt(input.value) || 1;
+        currentQty = Math.max(1, currentQty + delta);
+        input.value = currentQty;
+        detailQty = currentQty;
+    }
+
+    function updateQtyFromInput() {
+        const input = document.getElementById('detail-qty-input');
+        let currentQty = parseInt(input.value) || 1;
+        currentQty = Math.max(1, currentQty);
+        input.value = currentQty;
+        detailQty = currentQty;
+    }
+
+    function updateFavIcon() {
+        if (!currentProduct) return;
+        const isFav = favorites.some(f => f.id === currentProduct.id);
+        const btn = document.getElementById('detail-fav-btn');
+        btn.style.color = isFav ? '#ff4d4d' : 'white';
+        btn.className = isFav ? 'fa-solid fa-heart back-btn' : 'fa-regular fa-heart back-btn';
+    }
+
+    function toggleFavDetail() {
+        if (!currentProduct) return;
+        
+        const index = favorites.findIndex(f => f.id === currentProduct.id);
+        if (index > -1) {
+            favorites.splice(index, 1);
+            showToast('✓ تم الإزالة من المفضلة');
+        } else {
+            favorites.push(currentProduct);
+            showToast('✓ تم الإضافة للمفضلة');
+        }
+        
+        updateFavIcon();
+        saveData();
+    }
+
+    // ==================== السلة ====================
+    function addToCart(product) {
+        const existing = cart.find(item => item.id === product.id);
+        if (existing) existing.qty++;
+        else cart.push({ ...product, qty: 1 });
+        
+        saveData();
+        updateCartCount();
+    }
+
+    function addToCartFromDetail() {
+        if (currentProduct) {
+            for (let i = 0; i < detailQty; i++) {
+                addToCart(currentProduct);
+            }
+            showToast('✓ تم إضافة ' + detailQty + ' من ' + currentProduct.name + ' للسلة');
+            showPage('cart');
+        }
+    }
+
+    function renderCartItems() {
+        const container = document.getElementById('cart-items');
+        const empty = document.getElementById('cart-empty');
+        const summary = document.getElementById('cart-summary');
+        
+        if (cart.length === 0) {
+            empty.style.display = 'block';
+            summary.style.display = 'none';
+            container.innerHTML = '';
+            return;
+        }
+        
+        empty.style.display = 'none';
+        summary.style.display = 'block';
+        
+        let total = 0;
+        container.innerHTML = cart.map((item, index) => {
+            const subtotal = item.price * item.qty;
+            total += subtotal;
+            return `
+                <div class="cart-item">
+                    <img src="${item.img}" class="cart-img">
+                    <div class="cart-details">
+                        <h3>${item.name}</h3>
+                        <div class="product-price">${item.price.toLocaleString()} ج.م</div>
+                        <div class="cart-qty">
+                            <button class="qty-btn" onclick="updateQty(${index}, -1)">-</button>
+                            <span>${item.qty}</span>
+                            <button class="qty-btn" onclick="updateQty(${index}, 1)">+</button>
+                            <i class="fa-solid fa-trash" style="color: var(--danger); margin-right: auto; cursor: pointer;" onclick="removeItem(${index})"></i>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+        document.getElementById('total-amount').textContent = total.toLocaleString();
+    }
+
+    function updateQty(index, delta) {
+        cart[index].qty += delta;
+        if (cart[index].qty <= 0) cart.splice(index, 1);
+        saveData();
+        updateCartCount();
+        renderCartItems();
+    }
+
+    function removeItem(index) {
+        cart.splice(index, 1);
+        saveData();
+        updateCartCount();
+        renderCartItems();
+    }
+
+    function updateCartCount() {
+        const count = cart.reduce((sum, item) => sum + item.qty, 0);
+        document.getElementById('nav-count').textContent = count;
+        document.getElementById('cart-count').textContent = `(${count})`;
+    }
+
+    // ==================== إتمام الشراء ====================
+    function completeOrder() {
+        if (cart.length === 0) {
+            showToast('⚠ السلة فارغة!', 'error');
+            return;
+        }
+        
+        let total = 0;
+        let itemsText = '';
+        
+        cart.forEach((item, index) => {
+            const subtotal = item.price * item.qty;
+            total += subtotal;
+            itemsText += `${index + 1}. ${item.name}\n`;
+            itemsText += `   الكمية: ${item.qty} × ${item.price.toLocaleString()} = ${subtotal.toLocaleString()} ج.م\n`;
+        });
+        
+        const userName = userData.name || 'ضيف';
+        const userPhone = userData.phone || 'غير محدد';
+        const userAddress = addresses.length > 0 ? addresses[0].address : 'غير محدد';
+        
+        let message = `*طلب جديد من طلبات فاقوس 📦*\n\n`;
+        message += `*━━━━━━━━━━ البيانات ━━━━━━━━━━*\n`;
+        message += `*الاسم:* ${userName}\n`;
+        message += `*الهاتف:* ${userPhone}\n`;
+        message += `*العنوان:* ${userAddress}\n\n`;
+        message += `*━━━━━━━━━━ المنتجات ━━━━━━━━━━*\n`;
+        message += itemsText;
+        message += `\n*المجموع الكلي: ${total.toLocaleString()} ج.م*\n\n`;
+        message += `شكراً لطلبك من تاجر السعادة! 🎉`;
+        
+        const newOrder = {
+            id: Date.now(),
+            date: new Date().toLocaleDateString('ar-EG'),
+            time: new Date().toLocaleTimeString('ar-EG'),
+            items: [...cart],
+            total: total,
+            status: 'جديد'
+        };
+        
+        orderHistory.unshift(newOrder);
+        localStorage.setItem('orderHistory', JSON.stringify(orderHistory));
+        
+        cart = [];
+        saveData();
+        updateCartCount();
+        renderCartItems();
+        
+        const encodedMessage = encodeURIComponent(message);
+        window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`, '_blank');
+        
+        showToast('✓ تم إرسال الطلب وحفظه!', 'success');
+    }
+
+    // ==================== المفضلة ====================
+    function renderFavorites() {
+        const container = document.getElementById('fav-items');
+        
+        if (favorites.length === 0) {
+            container.innerHTML = '<p style="text-align: center; padding: 40px; color: #888;">لا توجد منتجات</p>';
+            return;
+        }
+        
+        container.innerHTML = favorites.map(p => `
+            <div class="product-card" onclick="showProduct(${p.id})">
+                <img src="${p.img}" class="product-img">
+                <div class="product-info">
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-price">${p.price.toLocaleString()} <span>ج.م</span></div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // ==================== الطلبات ====================
+    function renderOrders() {
+        const container = document.getElementById('orders-list');
+        
+        if (orderHistory.length === 0) {
+            container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--gray);"><i class="fa-solid fa-box-open" style="font-size: 50px; color: #ddd; margin-bottom: 15px;"></i><p>لا توجد طلبات سابقة</p></div>';
+            return;
+        }
+        
+        container.innerHTML = orderHistory.map(order => {
+            const statusColor = order.status === 'جديد' ? '#25D366' : order.status === 'قيد التجهيز' ? '#ff9f43' : '#6e57a3';
+            const itemsList = order.items.map(item => `• ${item.name} (${item.qty})`).join('<br>');
+            
+            return `
+                <div style="padding: 15px; border-bottom: 1px solid #f5f5f5;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div>
+                            <span style="font-weight: bold;">طلب #${order.id}</span>
+                            <span style="color: ${statusColor}; margin-right: 10px; font-size: 12px; padding: 3px 8px; background: ${statusColor}20; border-radius: 10px;">${order.status}</span>
+                        </div>
+                        <span style="color: var(--gray); font-size: 12px;">${order.date}</span>
+                    </div>
+                    <div style="color: var(--gray); font-size: 13px; margin-bottom: 8px;">${itemsList}</div>
+                    <div style="font-weight: bold; color: var(--primary);">الإجمالي: ${order.total.toLocaleString()} ج.م</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ==================== الملف الشخصي ====================
+    function loadUserData() {
+        const saved = localStorage.getItem('userData');
+        if (saved) {
+            userData = JSON.parse(saved);
+            document.getElementById('user-name').value = userData.name || '';
+            document.getElementById('user-phone').value = userData.phone || '';
+        }
+    }
+
+    function saveProfile() {
+        userData.name = document.getElementById('user-name').value;
+        userData.phone = document.getElementById('user-phone').value;
+        
+        if (!userData.name || !userData.phone) {
+            showToast('⚠ يرجى إدخال البيانات', 'error');
+            return;
+        }
+        
+        localStorage.setItem('userData', JSON.stringify(userData));
+        showToast('✓ تم حفظ البيانات');
+        updateSettingsHeader();
+        updateHeaderDisplay();
+    }
+
+    // ==================== تحديث عنوان الإعدادات ====================
+    function updateSettingsHeader() {
+        const savedUser = localStorage.getItem('userData');
+        if (savedUser) {
+            userData = JSON.parse(savedUser);
+        }
+        
+        const savedAddresses = localStorage.getItem('addresses');
+        if (savedAddresses) {
+            addresses = JSON.parse(savedAddresses);
+        }
+        
+        const nameEl = document.getElementById('display-user-name');
+        if (nameEl) {
+            if (userData.name) {
+                nameEl.textContent = userData.name;
+            } else {
+                nameEl.textContent = 'أضف اسمك من إعدادات الحساب';
+            }
+        }
+        
+        const addressEl = document.getElementById('display-user-address');
+        if (addressEl) {
+            if (addresses.length > 0 && addresses[0].address) {
+                addressEl.innerHTML = '<i class="fa-solid fa-map-marker-alt"></i> ' + addresses[0].address;
+            } else {
+                addressEl.innerHTML = '<i class="fa-solid fa-map-marker-alt"></i> أضف عنوانك من إعدادات الحساب';
+            }
+        }
+    }
+
+    // ==================== تحديث الهيدر ====================
+    function updateHeaderDisplay() {
+        const savedUser = localStorage.getItem('userData');
+        if (savedUser) {
+            userData = JSON.parse(savedUser);
+        }
+        
+        const savedAddresses = localStorage.getItem('addresses');
+        if (savedAddresses) {
+            addresses = JSON.parse(savedAddresses);
+        }
+        
+        const nameEl = document.getElementById('header-display-name');
+        if (nameEl) {
+            if (userData.name) {
+                nameEl.textContent = userData.name;
+            } else {
+                nameEl.textContent = 'تاجر السعادة';
+            }
+        }
+        
+        const addressEl = document.getElementById('header-display-address');
+        if (addressEl) {
+            if (addresses.length > 0 && addresses[0].address) {
+                addressEl.textContent = addresses[0].address;
+                addressEl.style.color = 'var(--primary)';
+            } else {
+                addressEl.textContent = 'أضف عنوانك من الإعدادات';
+                addressEl.style.color = 'var(--gray)';
+            }
+        }
+    }
+
+    // ==================== العناوين ====================
+    function toggleAddressForm() {
+        const form = document.getElementById('add-address-form');
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function saveAddress() {
+        const address = document.getElementById('new-address').value;
+        const phone = document.getElementById('new-phone').value;
+        
+        if (!address || !phone) {
+            showToast('⚠ يرجى إدخال البيانات', 'error');
+            return;
+        }
+        
+        addresses.push({ address, phone });
+        localStorage.setItem('addresses', JSON.stringify(addresses));
+        showToast('✓ تم حفظ العنوان');
+        
+        document.getElementById('new-address').value = '';
+        document.getElementById('new-phone').value = '';
+        document.getElementById('add-address-form').style.display = 'none';
+        renderAddresses();
+        updateSettingsHeader();
+        updateHeaderDisplay();
+    }
+
+    function renderAddresses() {
+        const container = document.getElementById('addresses-list');
+        
+        if (addresses.length === 0) {
+            container.innerHTML = '<p style="text-align: center; padding: 40px; color: #888;">لا توجد عناوين</p>';
+            return;
+        }
+        
+        container.innerHTML = addresses.map((addr, index) => `
+            <div class="menu-list" style="margin-bottom: 10px;">
+                <div class="menu-item" style="cursor: default;">
+                    <i class="fa-solid fa-map-marker-alt icon"></i>
+                    <div style="flex: 1;">
+                        <div>${addr.address}</div>
+                        <div style="color: var(--gray); font-size: 12px;">${addr.phone}</div>
+                    </div>
+                    <i class="fa-solid fa-trash" style="color: var(--danger); cursor: pointer;" onclick="deleteAddress(${index})"></i>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function deleteAddress(index) {
+        addresses.splice(index, 1);
+        localStorage.setItem('addresses', JSON.stringify(addresses));
+        showToast('✓ تم حذف العنوان');
+        renderAddresses();
+        updateSettingsHeader();
+        updateHeaderDisplay();
+    }
+
+    // ==================== الحفظ ====================
+    function saveData() {
+        localStorage.setItem('cart', JSON.stringify(cart));
+        localStorage.setItem('favorites', JSON.stringify(favorites));
+    }
+
+    function loadData() {
+        cart = JSON.parse(localStorage.getItem('cart') || '[]');
+        favorites = JSON.parse(localStorage.getItem('favorites') || '[]');
+        addresses = JSON.parse(localStorage.getItem('addresses') || '[]');
+        orderHistory = JSON.parse(localStorage.getItem('orderHistory') || '[]');
+    }
+
+    // ==================== الإشعارات ====================
+    function showToast(message, type = 'default') {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = 'toast show';
+        
+        if (type === 'success') toast.style.background = '#25D366';
+        else if (type === 'error') toast.style.background = '#ff4d4d';
+        else toast.style.background = '#333';
+        
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+</script>
+
+</body>
+</html>
